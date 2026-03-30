@@ -1,0 +1,180 @@
+.card-produto {
+    position: relative;
+    z-index: 1;
+}
+
+.btn-comprar {
+    position: relative;
+    z-index: 10; /* Garante que o botão esteja na camada da frente */
+    cursor: pointer !important;
+}
+
+:root {
+    --verde-angola: #00843D;
+    --preto: #101010;
+    --vermelho-angola: #DA291C;
+    --branco: #FFFFFF;
+}
+
+body {
+    background-color: var(--branco);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* --- CABEÇALHO --- */
+.logo-container {
+    text-align: center;
+    padding: 30px;
+    background: var(--preto);
+    border-bottom: 8px solid var(--verde-angola);
+    color: white;
+}
+.logo-container h1 span { color: var(--vermelho-angola); }
+
+/* --- GRELHA DE PRODUTOS (O que pediste) --- */
+.produtos-grid {
+    display: grid;
+    /* Aqui definimos 4 colunas. O 5º produto vai para a linha de baixo automaticamente */
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 25px;
+    padding: 30px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* --- CARD DO PRODUTO --- */
+.card-produto {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #eee;
+    height: 420px;
+}
+
+.img-container {
+    width: 100%;
+    height: 180px;
+    background: #fdfdfd;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.img-container img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain; 
+}
+
+/* --- DASHBOARD NO FUNDO (SEM SOBREPOSIÇÃO) --- */
+.dashboard-fundo {
+    display: flex;
+    justify-content: center; 
+    gap: 30px;
+    max-width: 1200px;
+    /* Margem de 160px no fundo para dar espaço aos botões administrativos */
+    margin: 60px auto 160px auto; 
+    padding: 0 20px;
+}
+
+.dash-card {
+    width: 300px;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-left: 8px solid var(--verde-angola);
+}
+
+.dash-card.alerta { border-left-color: var(--vermelho-angola); }
+
+/* --- BOTÕES FLUTUANTES --- */
+.admin-controls {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 9999;
+}
+
+.btn-floating {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 50px;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    min-width: 200px;
+}
+
+.btn-novo { background-color: #28a745; }
+.btn-estoque { background-color: #f39c12; }
+.btn-vendas { background-color: #2196F3; }
+.btn-fechar { background-color: #af2121; }
+
+/* RESPONSIVIDADE */
+@media (max-width: 1100px) { .produtos-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 650px) { .produtos-grid { grid-template-columns: 1fr; } }
+
+/* --- JANELA FLUTUANTE (MODAL) --- */
+.modal {
+    display: none; /* Escondido por padrão */
+    position: fixed; /* FIXO na frente de tudo */
+    z-index: 99999; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%;
+    background-color: rgba(0,0,0,0.8); /* Fundo preto transparente */
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    width: 320px; /* Tamanho de um card fixo */
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* --- BOTÃO VENDER (O VERDE DO CARD) --- */
+.btn-comprar {
+    background-color: #00843D;
+    color: white;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-comprar:hover {
+    background-color: #005f2c;
+}
+
+.btn-comprar:disabled {
+    background-color: #999 !important;
+    cursor: not-allowed;
+}
+
+/* Preço no Card */
+.preco-kz {
+    color: var(--verde-angola);
+    font-weight: bold;
+    font-size: 1.2em;
+    margin: 10px 0;
+}
