@@ -1,4 +1,4 @@
-<?php include('conexao.php'); ?>
+<?php include('helpers.php'); ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -60,10 +60,7 @@
                 </div>
             </div>
             <datalist id="lista-insumos">
-                <?php 
-                $res = $conn->query("SELECT nome FROM ingredientes");
-                while($i = $res->fetch_assoc()) echo "<option value='{$i['nome']}'>";
-                ?>
+                <?php echo render_ingredientes_datalist($conn); ?>
             </datalist>
             <button type="button" class="btn-add" onclick="adicionarLinha()">+ ADICIONAR ITEM À RECEITA</button>
         </div>

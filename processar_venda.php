@@ -1,5 +1,5 @@
 <?php
-include('conexao.php');
+include('helpers.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $produto_id = (int)$_POST['id'];

@@ -1,6 +1,6 @@
 <?php 
 include('verificar_sessao.php'); 
-include('conexao.php'); 
+include('helpers.php'); 
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

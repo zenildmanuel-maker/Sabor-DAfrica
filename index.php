@@ -1,27 +1,13 @@
 <?php 
 include('verificar_sessao.php'); 
-include('conexao.php'); 
+include('helpers.php'); 
 
 // Forçar fuso horário de Angola
 date_default_timezone_set('Africa/Luanda');
 
 // --- CÁLCULO SEGURO PARA O DASHBOARD ---
-
-// 1. Contar itens críticos
-$criticos_count = 0;
-$res_criticos = $conn->query("SELECT COUNT(*) as total FROM ingredientes WHERE quantidade_estoque <= 5");
-if ($res_criticos instanceof mysqli_result) {
-    $dados_criticos = $res_criticos->fetch_assoc();
-    $criticos_count = $dados_criticos['total'] ?? 0;
-}
-
-// 2. Total de vendas hoje
-$vendas_hoje = 0;
-$res_vendas = $conn->query("SELECT SUM(total_venda) as total FROM vendas WHERE DATE(data_venda) = CURDATE()");
-if ($res_vendas instanceof mysqli_result) {
-    $dados_vendas = $res_vendas->fetch_assoc();
-    $vendas_hoje = $dados_vendas['total'] ?? 0;
-}
+$criticos_count = get_itens_criticos($conn);
+$vendas_hoje = get_total_vendas_hoje($conn);
 ?>
 
 <!DOCTYPE html>
@@ -54,22 +40,7 @@ if ($res_vendas instanceof mysqli_result) {
             while($row = $result->fetch_assoc()):
                 $id_p = $row['id'];
                 
-                // Cálculo de estoque real baseado nos ingredientes
-                $sql_rec = "SELECT r.quantidade_usada, i.quantidade_estoque 
-                            FROM receitas r 
-                            JOIN ingredientes i ON r.ingrediente_id = i.id 
-                            WHERE r.produto_id = $id_p";
-                $res_rec = $conn->query($sql_rec);
-
-                $possivel_produzir = [];
-                if ($res_rec && $res_rec->num_rows > 0) {
-                    while($rec = $res_rec->fetch_assoc()) {
-                        if($rec['quantidade_usada'] > 0) {
-                            $possivel_produzir[] = floor($rec['quantidade_estoque'] / $rec['quantidade_usada']);
-                        }
-                    }
-                    $estoque_real = (count($possivel_produzir) > 0) ? min($possivel_produzir) : 0;
-                } else { $estoque_real = 0; }
+                $estoque_real = calcular_estoque_produto($conn, $id_p);
     ?>
                 <div class="card-produto">
                     <div class="img-container">
@@ -78,7 +49,7 @@ if ($res_vendas instanceof mysqli_result) {
                     <div class="card-body">
                         <h3><?php echo $row['nome']; ?></h3>
                         <p>Disponível: <strong><?php echo ($estoque_real > 0) ? $estoque_real : "0"; ?></strong> un.</p>
-                        <p class="preco-kz">Kz <?php echo number_format($row['preco_venda'], 2, ',', '.'); ?></p>
+                        <p class="preco-kz"><?php echo format_kz($row['preco_venda']); ?></p>
     
                         <button type="button" 
                                 onclick="abrirModal('<?php echo addslashes($row['nome']); ?>', <?php echo $row['id']; ?>, <?php echo $estoque_real; ?>)" 
@@ -98,7 +69,7 @@ if ($res_vendas instanceof mysqli_result) {
     </div>
     <div class="dash-card">
         <h4>Vendas Hoje</h4>
-        <span>Kz <?php echo number_format($vendas_hoje, 2, ',', '.'); ?></span>
+        <span><?php echo format_kz($vendas_hoje); ?></span>
     </div>
 </div>
 

@@ -1,5 +1,5 @@
 <?php
-include('conexao.php');
+include('helpers.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nome_prod = $conn->real_escape_string($_POST['nome']);
@@ -32,16 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             if (empty($n)) continue;
 
-            // VERIFICA SE O INSUMO JÁ EXISTE
-            $check = $conn->query("SELECT id FROM ingredientes WHERE nome = '$n'");
-            
-            if ($check->num_rows > 0) {
-                $id_insumo = $check->fetch_assoc()['id'];
-            } else {
-                // SE NÃO EXISTE, CRIA O INSUMO NOVO
-                $conn->query("INSERT INTO ingredientes (nome, unidade_medida, quantidade_estoque) VALUES ('$n', '$u', 0)");
-                $id_insumo = $conn->insert_id;
-            }
+            $id_insumo = find_or_create_ingrediente($conn, $n, $u);
 
             // ASSOCIA À RECEITA
             $conn->query("INSERT INTO receitas (produto_id, ingrediente_id, quantidade_usada) VALUES ('$id_produto', '$id_insumo', '$q')");

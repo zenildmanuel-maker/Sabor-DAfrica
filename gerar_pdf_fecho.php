@@ -1,5 +1,6 @@
 <?php
 session_start();
+include('helpers.php');
 $total = $_GET['total'] ?? 0;
 $hora_abertura = $_GET['abertura'] ?? '00:00';
 $data_pdf = $_GET['data'] ?? date('d-m-Y');
@@ -33,7 +34,7 @@ $produtos = $_SESSION['relatorio_vendas'] ?? [];
     <div class="caixa-confirmacao">
         <h2 style="color: #00843D;">Fecho de Caixa Pronto!</h2>
         <p>Data: <strong><?php echo $data_pdf; ?></strong></p>
-        <p>Total: <span style="font-size: 1.5em; font-weight: bold;">Kz <?php echo number_format($total, 2, ',', '.'); ?></span></p>
+        <p>Total: <span style="font-size: 1.5em; font-weight: bold;"><?php echo format_kz($total); ?></span></p>
         <button onclick="gerarImpressao()" class="btn-imprimir">🖨️ IMPRIMIR / SALVAR PDF</button>
     </div>
 
@@ -58,14 +59,14 @@ $produtos = $_SESSION['relatorio_vendas'] ?? [];
                 <tr>
                     <td><?php echo $p['nome']; ?></td>
                     <td style="text-align: center;"><?php echo $p['quantidade']; ?></td>
-                    <td style="text-align: right;">Kz <?php echo number_format($p['subtotal'], 2, ',', '.'); ?></td>
+                    <td style="text-align: right;"><?php echo format_kz($p['subtotal']); ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
         </table>
 
         <div style="text-align: right; font-weight: bold; font-size: 18px; margin-top: 15px; border-top: 1px solid #000; padding-top: 5px;">
-            TOTAL GERAL: Kz <?php echo number_format($total, 2, ',', '.'); ?>
+            TOTAL GERAL: <?php echo format_kz($total); ?>
         </div>
         <center>
             <p style="font-size: 11px; margin-top: 40px;">Documento gerado eletronicamente às <?php echo $hora_fecho; ?></p>

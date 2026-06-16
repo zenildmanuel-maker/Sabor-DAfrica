@@ -1,5 +1,5 @@
 <?php 
-include('conexao.php'); 
+include('helpers.php'); 
 session_start();
 ?>
 <!DOCTYPE html>
@@ -35,31 +35,23 @@ session_start();
         </thead>
         <tbody>
             <?php
-            // Seleciona as vendas de hoje ligando com a tabela de produtos para saber o preço e nome
-            $hoje = date('Y-m-d');
-            $sql = "SELECT v.*, p.nome, p.preco_venda 
-                    FROM vendas v 
-                    JOIN produtos p ON v.produto_id = p.id 
-                    WHERE DATE(v.data_venda) = '$hoje'
-                    ORDER BY v.data_venda DESC";
-            
-            $res = $conn->query($sql);
+            $vendas_lista = get_detalhes_vendas_hoje($conn);
             $total_geral = 0;
 
-            if ($res && $res->num_rows > 0):
-                while($v = $res->fetch_assoc()):
-                    $subtotal = $v['quantidade'] * $v['preco_venda'];
+            if (!empty($vendas_lista)):
+                foreach ($vendas_lista as $v):
+                    $subtotal = (float) $v['subtotal'];
                     $total_geral += $subtotal;
             ?>
                 <tr>
                     <td><?php echo $v['nome']; ?></td>
                     <td><?php echo $v['quantidade']; ?></td>
-                    <td>Kz <?php echo number_format($v['preco_venda'], 2, ',', '.'); ?></td>
-                    <td><strong>Kz <?php echo number_format($subtotal, 2, ',', '.'); ?></strong></td>
+                    <td><?php echo format_kz($v['preco_venda']); ?></td>
+                    <td><strong><?php echo format_kz($subtotal); ?></strong></td>
                     <td><?php echo date('H:i', strtotime($v['data_venda'])); ?></td>
                 </tr>
             <?php 
-                endwhile;
+                endforeach;
             else:
                 echo "<tr><td colspan='5' style='text-align:center;'>Nenhuma venda realizada hoje.</td></tr>";
             endif;
@@ -68,7 +60,7 @@ session_start();
     </table>
 
     <div class="total-box">
-        TOTAL ACUMULADO: <strong>Kz <?php echo number_format($total_geral, 2, ',', '.'); ?></strong>
+        TOTAL ACUMULADO: <strong><?php echo format_kz($total_geral); ?></strong>
     </div>
 </div>
 

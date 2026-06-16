@@ -1,11 +1,6 @@
 <?php
-include('conexao.php');
-session_start();
-
-if (!isset($_SESSION['hora_abertura'])) {
-    header("Location: login.php");
-    exit();
-}
+include('verificar_sessao.php');
+include('helpers.php');
 
 $data_hoje = date('Y-m-d');
 $data_formatada = date('d-m-Y_H-i');
@@ -13,17 +8,9 @@ $hora_abertura = $_SESSION['hora_abertura'];
 $hora_fecho = date('H:i:s');
 
 // 1. Procurar DETALHES dos produtos vendidos hoje
-$sql_detalhes = "SELECT p.nome, v.quantidade, p.preco_venda, (v.quantidade * p.preco_venda) as subtotal 
-                 FROM vendas v 
-                 JOIN produtos p ON v.produto_id = p.id 
-                 WHERE DATE(v.data_venda) = '$data_hoje'";
-$res_detalhes = $conn->query($sql_detalhes);
-
-$produtos_vendidos = [];
+$produtos_vendidos = get_detalhes_vendas_hoje($conn);
 $total_faturado = 0;
-
-while ($row = $res_detalhes->fetch_assoc()) {
-    $produtos_vendidos[] = $row;
+foreach ($produtos_vendidos as $row) {
     $total_faturado += $row['subtotal'];
 }
 
@@ -38,9 +25,9 @@ $stmt->execute();
 $nome_arquivo = "historico_fechamentos/fecho_" . $data_formatada . ".txt";
 $conteudo_txt = "=== FECHO SABOR D'ÁFRICA ===\nData: ".date('d/m/Y')."\n\n";
 foreach ($produtos_vendidos as $p) {
-    $conteudo_txt .= $p['nome'] . " x" . $p['quantidade'] . " - Kz " . number_format($p['subtotal'], 2, ',', '.') . "\n";
+    $conteudo_txt .= $p['nome'] . " x" . $p['quantidade'] . " - " . format_kz($p['subtotal']) . "\n";
 }
-$conteudo_txt .= "\nTOTAL: Kz " . number_format($total_faturado, 2, ',', '.');
+$conteudo_txt .= "\nTOTAL: " . format_kz($total_faturado);
 file_put_contents($nome_arquivo, $conteudo_txt);
 
 // 4. LIMPAR VENDAS DO DIA
