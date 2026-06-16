@@ -1,27 +1,42 @@
 <?php
+include('verificar_sessao.php');
 include('conexao.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $nome = $conn->real_escape_string($_POST['insumo_nome']);
-    $qtd_nova = $_POST['quantidade'];
-    $unidade = $_POST['unidade'];
+    $nome = trim($_POST['insumo_nome'] ?? '');
+    $qtd_nova = floatval($_POST['quantidade'] ?? 0);
+    $unidade = $_POST['unidade'] ?? 'un';
 
-    // 1. Verificar se o insumo já existe pelo nome
-    $check = $conn->query("SELECT id FROM ingredientes WHERE nome = '$nome'");
+    $unidades_validas = ['un', 'g', 'ml'];
+    if (!in_array($unidade, $unidades_validas)) $unidade = 'un';
 
-    if ($check->num_rows > 0) {
-        // Já existe: Apenas somamos a nova quantidade
-        $sql = "UPDATE ingredientes SET quantidade_estoque = quantidade_estoque + $qtd_nova WHERE nome = '$nome'";
-    } else {
-        // É novo: Criamos o registro na tabela
-        $sql = "INSERT INTO ingredientes (nome, unidade_medida, quantidade_estoque) 
-                VALUES ('$nome', '$unidade', '$qtd_nova')";
+    if ($nome === '' || $qtd_nova <= 0) {
+        die("Dados invalidos.");
     }
 
-    if ($conn->query($sql)) {
+    // 1. Verificar se o insumo ja existe pelo nome
+    $stmt_check = $conn->prepare("SELECT id FROM ingredientes WHERE nome = ?");
+    $stmt_check->bind_param("s", $nome);
+    $stmt_check->execute();
+    $check = $stmt_check->get_result();
+
+    if ($check->num_rows > 0) {
+        $stmt_check->close();
+        $stmt = $conn->prepare("UPDATE ingredientes SET quantidade_estoque = quantidade_estoque + ? WHERE nome = ?");
+        $stmt->bind_param("ds", $qtd_nova, $nome);
+    } else {
+        $stmt_check->close();
+        $stmt = $conn->prepare("INSERT INTO ingredientes (nome, unidade_medida, quantidade_estoque) VALUES (?, ?, ?)");
+        $stmt->bind_param("ssd", $nome, $unidade, $qtd_nova);
+    }
+
+    if ($stmt->execute()) {
+        $stmt->close();
         header("Location: estoque_insumos.php?status=abastecido");
     } else {
-        echo "Erro ao processar entrada: " . $conn->error;
+        error_log("Erro ao processar entrada: " . $stmt->error);
+        $stmt->close();
+        die("Erro ao processar entrada. Tente novamente.");
     }
 }
 ?>

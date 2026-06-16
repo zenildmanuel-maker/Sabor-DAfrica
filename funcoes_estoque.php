@@ -1,20 +1,24 @@
 <?php
 include('conexao.php');
 
-// Função para cadastrar um novo produto
 function cadastrarProduto($nome, $qtd, $minimo, $preco, $conn) {
-    $sql = "INSERT INTO produtos (nome, quantidade_atual, estoque_minimo, preco_custo) 
-            VALUES ('$nome', $qtd, $minimo, $preco)";
-    return $conn->query($sql);
+    $stmt = $conn->prepare("INSERT INTO produtos (nome, quantidade_atual, estoque_minimo, preco_custo) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param("sidd", $nome, $qtd, $minimo, $preco);
+    $result = $stmt->execute();
+    $stmt->close();
+    return $result;
 }
 
-// Função para dar baixa (venda)
 function darBaixa($id, $qtd, $conn) {
-    $sql = "UPDATE produtos SET quantidade_atual = quantidade_atual - $qtd WHERE id = $id";
-    return $conn->query($sql);
+    $id = (int)$id;
+    $qtd = (int)$qtd;
+    $stmt = $conn->prepare("UPDATE produtos SET quantidade_atual = quantidade_atual - ? WHERE id = ?");
+    $stmt->bind_param("ii", $qtd, $id);
+    $result = $stmt->execute();
+    $stmt->close();
+    return $result;
 }
 
-// Função para listar todos os produtos
 function listarProdutos($conn) {
     $sql = "SELECT * FROM produtos";
     return $conn->query($sql);

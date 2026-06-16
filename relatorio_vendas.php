@@ -1,12 +1,12 @@
 <?php 
+include('verificar_sessao.php');
 include('conexao.php'); 
-session_start();
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Sabor D'África - Faturamento do Dia</title>
+    <title>Sabor D'Africa - Faturamento do Dia</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 20px; }
         .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
@@ -20,30 +20,30 @@ session_start();
 <body>
 
 <div class="container">
-    <a href="index.php" class="btn-voltar">⬅ Voltar ao Menu</a>
-    <h1>📊 Faturamento do Dia</h1>
+    <a href="index.php" class="btn-voltar">Voltar ao Menu</a>
+    <h1>Faturamento do Dia</h1>
 
     <table>
         <thead>
             <tr>
                 <th>Produto</th>
                 <th>Qtd</th>
-                <th>Preço Unit.</th>
+                <th>Preco Unit.</th>
                 <th>Subtotal</th>
                 <th>Hora</th>
             </tr>
         </thead>
         <tbody>
             <?php
-            // Seleciona as vendas de hoje ligando com a tabela de produtos para saber o preço e nome
             $hoje = date('Y-m-d');
-            $sql = "SELECT v.*, p.nome, p.preco_venda 
+            $stmt = $conn->prepare("SELECT v.*, p.nome, p.preco_venda 
                     FROM vendas v 
                     JOIN produtos p ON v.produto_id = p.id 
-                    WHERE DATE(v.data_venda) = '$hoje'
-                    ORDER BY v.data_venda DESC";
-            
-            $res = $conn->query($sql);
+                    WHERE DATE(v.data_venda) = ?
+                    ORDER BY v.data_venda DESC");
+            $stmt->bind_param("s", $hoje);
+            $stmt->execute();
+            $res = $stmt->get_result();
             $total_geral = 0;
 
             if ($res && $res->num_rows > 0):
@@ -52,17 +52,18 @@ session_start();
                     $total_geral += $subtotal;
             ?>
                 <tr>
-                    <td><?php echo $v['nome']; ?></td>
-                    <td><?php echo $v['quantidade']; ?></td>
+                    <td><?php echo htmlspecialchars($v['nome'], ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo (int)$v['quantidade']; ?></td>
                     <td>Kz <?php echo number_format($v['preco_venda'], 2, ',', '.'); ?></td>
                     <td><strong>Kz <?php echo number_format($subtotal, 2, ',', '.'); ?></strong></td>
-                    <td><?php echo date('H:i', strtotime($v['data_venda'])); ?></td>
+                    <td><?php echo htmlspecialchars(date('H:i', strtotime($v['data_venda'])), ENT_QUOTES, 'UTF-8'); ?></td>
                 </tr>
             <?php 
                 endwhile;
             else:
                 echo "<tr><td colspan='5' style='text-align:center;'>Nenhuma venda realizada hoje.</td></tr>";
             endif;
+            $stmt->close();
             ?>
         </tbody>
     </table>

@@ -1,4 +1,7 @@
-<?php include('conexao.php'); ?>
+<?php 
+include('verificar_sessao.php');
+include('conexao.php'); 
+?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -54,7 +57,7 @@
 <datalist id="lista-insumos">
     <?php 
     $res = $conn->query("SELECT nome FROM ingredientes");
-    while($i = $res->fetch_assoc()) echo "<option value='{$i['nome']}'>";
+    while($i = $res->fetch_assoc()) echo "<option value='" . htmlspecialchars($i['nome'], ENT_QUOTES, 'UTF-8') . "'>";
     ?>
 </datalist>
 
