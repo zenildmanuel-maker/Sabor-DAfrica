@@ -1,0 +1,24 @@
+{
+    "name": "sabor-dafrica/app",
+    "description": "Sabor D'Africa restaurant management",
+    "type": "project",
+    "authors": [
+        {
+            "name": "Zenildo Manuel",
+            "email": "zenildmanuel@gmail.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "SaborDAfrica\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SaborDAfrica\\Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10"
+    }
+}
