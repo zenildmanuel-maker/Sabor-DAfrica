@@ -62,7 +62,9 @@
             <datalist id="lista-insumos">
                 <?php 
                 $res = $conn->query("SELECT nome FROM ingredientes");
-                while($i = $res->fetch_assoc()) echo "<option value='{$i['nome']}'>";
+                if ($res) {
+                    while($i = $res->fetch_assoc()) echo "<option value='{$i['nome']}'>";
+                }
                 ?>
             </datalist>
             <button type="button" class="btn-add" onclick="adicionarLinha()">+ ADICIONAR ITEM À RECEITA</button>

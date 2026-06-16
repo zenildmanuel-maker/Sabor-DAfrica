@@ -47,7 +47,10 @@ include('conexao.php');
             $sql = "SELECT * FROM historico_caixas ORDER BY data_dia DESC";
             $res = $conn->query($sql);
 
-            if ($res->num_rows > 0):
+            if (!$res) {
+                error_log("Erro ao consultar historico_caixas: " . $conn->error);
+                echo "<tr><td colspan='5' style='text-align:center; color:red;'>Erro ao carregar o histórico.</td></tr>";
+            } elseif ($res->num_rows > 0):
                 while($h = $res->fetch_assoc()):
                     $data_db = $h['data_dia'];
                     $data_br = date('d/m/Y', strtotime($data_db));

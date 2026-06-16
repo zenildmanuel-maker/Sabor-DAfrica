@@ -11,7 +11,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] == 0) {
         $ext = strtolower(pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION));
         $foto = uniqid() . "." . $ext;
-        move_uploaded_file($_FILES['imagem']['tmp_name'], "imagens/" . $foto);
+        if (!move_uploaded_file($_FILES['imagem']['tmp_name'], "imagens/" . $foto)) {
+            error_log("Falha ao mover ficheiro de imagem: " . $_FILES['imagem']['name']);
+            echo "Erro ao fazer upload da imagem. Verifique as permissões da pasta 'imagens/'.";
+            exit();
+        }
+    } elseif (isset($_FILES['imagem']) && $_FILES['imagem']['error'] !== UPLOAD_ERR_NO_FILE) {
+        error_log("Erro no upload de imagem, código: " . $_FILES['imagem']['error']);
+        echo "Erro no upload da imagem (código: " . $_FILES['imagem']['error'] . ").";
+        exit();
     }
 
     // 2. Inserir Produto
@@ -32,23 +40,35 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             if (empty($n)) continue;
 
-            // VERIFICA SE O INSUMO JÁ EXISTE
+            // VERIFICA SE O INSUMO JA EXISTE
             $check = $conn->query("SELECT id FROM ingredientes WHERE nome = '$n'");
             
+            if (!$check) {
+                error_log("Erro ao verificar insumo '$n': " . $conn->error);
+                continue;
+            }
+
             if ($check->num_rows > 0) {
                 $id_insumo = $check->fetch_assoc()['id'];
             } else {
-                // SE NÃO EXISTE, CRIA O INSUMO NOVO
-                $conn->query("INSERT INTO ingredientes (nome, unidade_medida, quantidade_estoque) VALUES ('$n', '$u', 0)");
+                // SE NAO EXISTE, CRIA O INSUMO NOVO
+                if (!$conn->query("INSERT INTO ingredientes (nome, unidade_medida, quantidade_estoque) VALUES ('$n', '$u', 0)")) {
+                    error_log("Erro ao criar insumo '$n': " . $conn->error);
+                    continue;
+                }
                 $id_insumo = $conn->insert_id;
             }
 
-            // ASSOCIA À RECEITA
-            $conn->query("INSERT INTO receitas (produto_id, ingrediente_id, quantidade_usada) VALUES ('$id_produto', '$id_insumo', '$q')");
+            // ASSOCIA A RECEITA
+            if (!$conn->query("INSERT INTO receitas (produto_id, ingrediente_id, quantidade_usada) VALUES ('$id_produto', '$id_insumo', '$q')")) {
+                error_log("Erro ao associar insumo $id_insumo ao produto $id_produto: " . $conn->error);
+            }
         }
         header("Location: index.php?status=sucesso");
+        exit();
     } else {
-        echo "Erro: " . $conn->error;
+        error_log("Erro ao inserir produto: " . $conn->error);
+        echo "Erro ao cadastrar produto: " . $conn->error;
     }
 }
 ?>
