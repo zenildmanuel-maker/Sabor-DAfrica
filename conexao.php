@@ -1,15 +1,16 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "hamburgueria_db";
-$port = 3306; // Tenta a porta padrão primeiro. Se não der, troca para 8080.
+$host = getenv('DB_HOST') ?: 'localhost';
+$user = getenv('DB_USER') ?: 'root';
+$pass = getenv('DB_PASS') ?: '';
+$db   = getenv('DB_NAME') ?: 'hamburgueria_db';
+$port = (int)(getenv('DB_PORT') ?: 3306);
 
-// Criar conexão
 $conn = new mysqli($host, $user, $pass, $db, $port);
 
-// Verificar conexão
 if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
+    error_log("DB connection failed: " . $conn->connect_error);
+    die("Erro interno do servidor. Tente novamente mais tarde.");
 }
+
+$conn->set_charset("utf8mb4");
 ?>

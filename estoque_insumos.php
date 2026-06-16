@@ -65,7 +65,7 @@ include('conexao.php');
             ?>
             <tr>
                 <td>
-                    <strong><?php echo $i['nome']; ?></strong>
+                    <strong><?php echo htmlspecialchars($i['nome'], ENT_QUOTES, 'UTF-8'); ?></strong>
                     <?php if($qtd_atual <= ($i['estoque_minimo'] ?? 10)): ?>
                         <br><span class="status-badge critico">BAIXO</span>
                     <?php endif; ?>
@@ -77,7 +77,7 @@ include('conexao.php');
                 </td>
                 <td><small><?php echo $i['unidade_medida']; ?></small></td>
                 <td>
-                    <button type="button" class="btn-adicionar" onclick="confirmarSoma(<?php echo $id; ?>, '<?php echo $i['nome']; ?>', <?php echo $qtd_atual; ?>)">
+                    <button type="button" class="btn-adicionar" onclick="confirmarSoma(<?php echo (int)$id; ?>, '<?php echo htmlspecialchars(addslashes($i['nome']), ENT_QUOTES, 'UTF-8'); ?>', <?php echo (float)$qtd_atual; ?>)">
                         ➕ ADICIONAR
                     </button>
                 </td>

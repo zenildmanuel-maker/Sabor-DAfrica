@@ -1,12 +1,12 @@
 <?php 
+include('verificar_sessao.php');
 include('conexao.php'); 
-// Opcional: include('verificar_sessao.php'); se quiseres que só quem abriu o caixa veja isto
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Sabor D'África - Histórico de Gestão</title>
+    <title>Sabor D'Africa - Historico de Gestao</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
         .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
@@ -28,8 +28,8 @@ include('conexao.php');
 <body>
 
 <div class="container">
-    <a href="index.php" class="voltar">⬅ Voltar ao Painel Principal</a>
-    <h1>📜 Histórico de Fechamentos</h1>
+    <a href="index.php" class="voltar">Voltar ao Painel Principal</a>
+    <h1>Historico de Fechamentos</h1>
     
     <table>
         <thead>
@@ -38,12 +38,11 @@ include('conexao.php');
                 <th>Abertura</th>
                 <th>Fechamento</th>
                 <th>Total Faturado</th>
-                <th>Relatórios (.txt)</th>
+                <th>Relatorios (.txt)</th>
             </tr>
         </thead>
         <tbody>
             <?php
-            // Busca os dados no banco
             $sql = "SELECT * FROM historico_caixas ORDER BY data_dia DESC";
             $res = $conn->query($sql);
 
@@ -52,18 +51,17 @@ include('conexao.php');
                     $data_db = $h['data_dia'];
                     $data_br = date('d/m/Y', strtotime($data_db));
                     
-                    // Lógica para encontrar o arquivo .txt na pasta (baseado na data)
                     $data_busca = date('d-m-Y', strtotime($data_db));
                     $arquivos = glob("historico_fechamentos/fecho_" . $data_busca . "*.txt");
             ?>
                 <tr>
-                    <td><strong><?php echo $data_br; ?></strong></td>
-                    <td><?php echo $h['hora_abertura']; ?></td>
-                    <td><?php echo $h['hora_fecho']; ?></td>
+                    <td><strong><?php echo htmlspecialchars($data_br, ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                    <td><?php echo htmlspecialchars($h['hora_abertura'], ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td><?php echo htmlspecialchars($h['hora_fecho'], ENT_QUOTES, 'UTF-8'); ?></td>
                     <td class="faturamento">Kz <?php echo number_format($h['total_faturado'], 2, ',', '.'); ?></td>
                     <td>
                         <?php if(!empty($arquivos)): ?>
-                            <a href="<?php echo $arquivos[0]; ?>" target="_blank" class="btn-txt">📄 Ver TXT</a>
+                            <a href="<?php echo htmlspecialchars($arquivos[0], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" class="btn-txt">Ver TXT</a>
                         <?php else: ?>
                             <span style="color:#ccc;">Sem backup</span>
                         <?php endif; ?>
@@ -72,7 +70,7 @@ include('conexao.php');
             <?php 
                 endwhile;
             else:
-                echo "<tr><td colspan='5' style='text-align:center;'>Ainda não foram realizados fechamentos.</td></tr>";
+                echo "<tr><td colspan='5' style='text-align:center;'>Ainda nao foram realizados fechamentos.</td></tr>";
             endif; 
             ?>
         </tbody>

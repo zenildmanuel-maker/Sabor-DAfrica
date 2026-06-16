@@ -1,8 +1,14 @@
 <?php
 session_start();
-$total = $_GET['total'] ?? 0;
-$hora_abertura = $_GET['abertura'] ?? '00:00';
-$data_pdf = $_GET['data'] ?? date('d-m-Y');
+
+if (!isset($_SESSION['hora_abertura']) && empty($_SESSION['relatorio_vendas'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$total = floatval($_GET['total'] ?? 0);
+$hora_abertura = htmlspecialchars($_GET['abertura'] ?? '00:00', ENT_QUOTES, 'UTF-8');
+$data_pdf = htmlspecialchars($_GET['data'] ?? date('d-m-Y'), ENT_QUOTES, 'UTF-8');
 $hora_fecho = date('H:i:s');
 $produtos = $_SESSION['relatorio_vendas'] ?? [];
 ?>
@@ -34,13 +40,13 @@ $produtos = $_SESSION['relatorio_vendas'] ?? [];
         <h2 style="color: #00843D;">Fecho de Caixa Pronto!</h2>
         <p>Data: <strong><?php echo $data_pdf; ?></strong></p>
         <p>Total: <span style="font-size: 1.5em; font-weight: bold;">Kz <?php echo number_format($total, 2, ',', '.'); ?></span></p>
-        <button onclick="gerarImpressao()" class="btn-imprimir">🖨️ IMPRIMIR / SALVAR PDF</button>
+        <button onclick="gerarImpressao()" class="btn-imprimir">IMPRIMIR / SALVAR PDF</button>
     </div>
 
     <div id="comprovativo">
         <center>
-            <h2 style="margin:0;">SABOR D'ÁFRICA</h2>
-            <p>RELATÓRIO DE FECHO DIÁRIO</p>
+            <h2 style="margin:0;">SABOR D'AFRICA</h2>
+            <p>RELATORIO DE FECHO DIARIO</p>
             <p>DATA: <?php echo $data_pdf; ?> | ABERTURA: <?php echo $hora_abertura; ?></p>
         </center>
         <hr style="border: 0.5px dashed #000;">
@@ -56,8 +62,8 @@ $produtos = $_SESSION['relatorio_vendas'] ?? [];
             <tbody>
                 <?php foreach ($produtos as $p): ?>
                 <tr>
-                    <td><?php echo $p['nome']; ?></td>
-                    <td style="text-align: center;"><?php echo $p['quantidade']; ?></td>
+                    <td><?php echo htmlspecialchars($p['nome'], ENT_QUOTES, 'UTF-8'); ?></td>
+                    <td style="text-align: center;"><?php echo (int)$p['quantidade']; ?></td>
                     <td style="text-align: right;">Kz <?php echo number_format($p['subtotal'], 2, ',', '.'); ?></td>
                 </tr>
                 <?php endforeach; ?>
@@ -68,17 +74,15 @@ $produtos = $_SESSION['relatorio_vendas'] ?? [];
             TOTAL GERAL: Kz <?php echo number_format($total, 2, ',', '.'); ?>
         </div>
         <center>
-            <p style="font-size: 11px; margin-top: 40px;">Documento gerado eletronicamente às <?php echo $hora_fecho; ?></p>
+            <p style="font-size: 11px; margin-top: 40px;">Documento gerado eletronicamente as <?php echo htmlspecialchars($hora_fecho, ENT_QUOTES, 'UTF-8'); ?></p>
         </center>
     </div>
 
     <script>
         function gerarImpressao() {
-            // Define o título novamente antes de imprimir para garantir
             document.title = "Relatorio_Fecho_<?php echo $data_pdf; ?>";
             window.print();
             
-            // Redireciona após fechar a janela de impressão
             setTimeout(function() {
                 window.location.href = "login.php?status=caixa_fechado";
             }, 1000);

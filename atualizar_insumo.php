@@ -1,26 +1,25 @@
 <?php
+include('verificar_sessao.php');
 include('conexao.php');
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Recebe o ID do ingrediente e a quantidade a somar
-    $id = $_POST['id'];
-    $quantidade_para_adicionar = $_POST['quantidade_nova'];
+    $id = (int)($_POST['id'] ?? 0);
+    $quantidade_para_adicionar = floatval($_POST['quantidade_nova'] ?? 0);
 
-    if (!empty($id) && !empty($quantidade_para_adicionar)) {
-        
-        // O comando SQL 'SET quantidade = quantidade + X' faz a soma automática
-        $sql = "UPDATE insumos 
-                SET quantidade_unidade = quantidade_unidade + $quantidade_para_adicionar 
-                WHERE id = $id";
+    if ($id <= 0 || $quantidade_para_adicionar <= 0) {
+        die("Dados invalidos.");
+    }
 
-        if ($conn->query($sql)) {
-            // Volta para a página de estoque com uma mensagem de sucesso
-            header("Location: estoque_insumos.php?sucesso=1");
-        } else {
-            echo "Erro ao atualizar: " . $conn->error;
-        }
+    $stmt = $conn->prepare("UPDATE insumos SET quantidade_unidade = quantidade_unidade + ? WHERE id = ?");
+    $stmt->bind_param("di", $quantidade_para_adicionar, $id);
+
+    if ($stmt->execute()) {
+        $stmt->close();
+        header("Location: estoque_insumos.php?sucesso=1");
     } else {
-        echo "Dados inválidos.";
+        error_log("Erro ao atualizar insumo: " . $stmt->error);
+        $stmt->close();
+        die("Erro ao atualizar. Tente novamente.");
     }
 } else {
     header("Location: estoque_insumos.php");

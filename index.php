@@ -2,12 +2,12 @@
 include('verificar_sessao.php'); 
 include('conexao.php'); 
 
-// Forçar fuso horário de Angola
+// Forcar fuso horario de Angola
 date_default_timezone_set('Africa/Luanda');
 
-// --- CÁLCULO SEGURO PARA O DASHBOARD ---
+// --- CALCULO SEGURO PARA O DASHBOARD ---
 
-// 1. Contar itens críticos
+// 1. Contar itens criticos
 $criticos_count = 0;
 $res_criticos = $conn->query("SELECT COUNT(*) as total FROM ingredientes WHERE quantidade_estoque <= 5");
 if ($res_criticos instanceof mysqli_result) {
@@ -29,37 +29,39 @@ if ($res_vendas instanceof mysqli_result) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sabor D'África - Menu</title>
+    <title>Sabor D'Africa - Menu</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="logo-container">
-    <h1>SABOR D'<span>ÁFRICA</span></h1>
+    <h1>SABOR D'<span>AFRICA</span></h1>
 </header>
 
 <main class="container">
     <?php
     $categorias = ['Fast-Food', 'Bebida'];
     foreach ($categorias as $cat):
-        echo "<h2 class='titulo-sessao' style='text-align:center; margin-top:40px; text-transform:uppercase;'>$cat</h2>";
+        echo "<h2 class='titulo-sessao' style='text-align:center; margin-top:40px; text-transform:uppercase;'>" . htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') . "</h2>";
         
-        // A classe produtos-grid no teu style.css vai garantir 4 por linha e saltar no 5º
         echo "<div class='produtos-grid'>";
         
-        $sql = "SELECT * FROM produtos WHERE categoria = '$cat'";
-        $result = $conn->query($sql);
+        $stmt_cat = $conn->prepare("SELECT * FROM produtos WHERE categoria = ?");
+        $stmt_cat->bind_param("s", $cat);
+        $stmt_cat->execute();
+        $result = $stmt_cat->get_result();
         
         if ($result && $result->num_rows > 0):
             while($row = $result->fetch_assoc()):
-                $id_p = $row['id'];
+                $id_p = (int)$row['id'];
                 
-                // Cálculo de estoque real baseado nos ingredientes
-                $sql_rec = "SELECT r.quantidade_usada, i.quantidade_estoque 
+                $stmt_rec = $conn->prepare("SELECT r.quantidade_usada, i.quantidade_estoque 
                             FROM receitas r 
                             JOIN ingredientes i ON r.ingrediente_id = i.id 
-                            WHERE r.produto_id = $id_p";
-                $res_rec = $conn->query($sql_rec);
+                            WHERE r.produto_id = ?");
+                $stmt_rec->bind_param("i", $id_p);
+                $stmt_rec->execute();
+                $res_rec = $stmt_rec->get_result();
 
                 $possivel_produzir = [];
                 if ($res_rec && $res_rec->num_rows > 0) {
@@ -70,31 +72,32 @@ if ($res_vendas instanceof mysqli_result) {
                     }
                     $estoque_real = (count($possivel_produzir) > 0) ? min($possivel_produzir) : 0;
                 } else { $estoque_real = 0; }
+                $stmt_rec->close();
     ?>
                 <div class="card-produto">
                     <div class="img-container">
-                        <img src="imagens/<?php echo !empty($row['imagem_url']) ? $row['imagem_url'] : 'default.png'; ?>" alt="Produto">
+                        <img src="imagens/<?php echo htmlspecialchars(!empty($row['imagem_url']) ? $row['imagem_url'] : 'default.png', ENT_QUOTES, 'UTF-8'); ?>" alt="Produto">
                     </div>
                     <div class="card-body">
-                        <h3><?php echo $row['nome']; ?></h3>
-                        <p>Disponível: <strong><?php echo ($estoque_real > 0) ? $estoque_real : "0"; ?></strong> un.</p>
+                        <h3><?php echo htmlspecialchars($row['nome'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                        <p>Disponivel: <strong><?php echo ($estoque_real > 0) ? (int)$estoque_real : "0"; ?></strong> un.</p>
                         <p class="preco-kz">Kz <?php echo number_format($row['preco_venda'], 2, ',', '.'); ?></p>
     
                         <button type="button" 
-                                onclick="abrirModal('<?php echo addslashes($row['nome']); ?>', <?php echo $row['id']; ?>, <?php echo $estoque_real; ?>)" 
+                                onclick="abrirModal('<?php echo htmlspecialchars(addslashes($row['nome']), ENT_QUOTES, 'UTF-8'); ?>', <?php echo (int)$row['id']; ?>, <?php echo (int)$estoque_real; ?>)" 
                                 class="btn-comprar" 
                                 <?php echo ($estoque_real <= 0) ? 'disabled' : ''; ?>>
                              VENDER
                         </button>
                     </div>
                 </div>
-    <?php endwhile; endif; echo "</div>"; endforeach; ?>
+    <?php endwhile; endif; $stmt_cat->close(); echo "</div>"; endforeach; ?>
 </main>
 
 <div class="dashboard-fundo">
     <div class="dash-card <?php echo ($criticos_count > 0) ? 'alerta' : ''; ?>">
-        <h4>Estoque Crítico</h4>
-        <span><?php echo $criticos_count; ?> Itens</span>
+        <h4>Estoque Critico</h4>
+        <span><?php echo (int)$criticos_count; ?> Itens</span>
     </div>
     <div class="dash-card">
         <h4>Vendas Hoje</h4>
@@ -103,10 +106,10 @@ if ($res_vendas instanceof mysqli_result) {
 </div>
 
 <div class="admin-controls">
-    <a href="cadastro.php" class="btn-floating btn-novo"><span>➕</span> Novo Produto</a>
-    <a href="estoque_insumos.php" class="btn-floating btn-estoque"><span>🌾</span> Gestão de Estoque</a>
-    <a href="relatorio_vendas.php" class="btn-floating btn-vendas"><span>📊</span> Vendas do Dia</a>
-    <a href="processar_fecho.php" onclick="return confirm('Deseja realmente fechar o caixa?')" class="btn-floating btn-fechar"><span>🔒</span> Fechar Caixa</a>
+    <a href="cadastro.php" class="btn-floating btn-novo"><span>+</span> Novo Produto</a>
+    <a href="estoque_insumos.php" class="btn-floating btn-estoque"><span>Estoque</span> Gestao de Estoque</a>
+    <a href="relatorio_vendas.php" class="btn-floating btn-vendas"><span>Vendas</span> Vendas do Dia</a>
+    <a href="processar_fecho.php" onclick="return confirm('Deseja realmente fechar o caixa?')" class="btn-floating btn-fechar"><span>Fechar</span> Fechar Caixa</a>
 </div>
 
 <div id="modalCompra" class="modal" style="display: none;">
@@ -114,7 +117,7 @@ if ($res_vendas instanceof mysqli_result) {
         <h3 id="nomeProdutoModal">Finalizar Venda</h3>
         <form action="processar_venda.php" method="POST">
             <input type="hidden" name="id" id="produtoIdModal">
-            <p>Quantidade (Máx: <span id="maxDisponivel"></span>):</p>
+            <p>Quantidade (Max: <span id="maxDisponivel"></span>):</p>
             <input type="number" name="quantidade" id="inputQtd" value="1" min="1" required style="width: 80%; padding: 10px; text-align: center;">
             <div style="display: flex; gap: 10px; margin-top: 20px;">
                 <button type="submit" class="btn-confirmar" style="background: #28a745; color: white; border:none; padding: 12px; flex:1; border-radius:8px; cursor:pointer; font-weight:bold;">CONFIRMAR</button>
@@ -126,14 +129,12 @@ if ($res_vendas instanceof mysqli_result) {
 
 <script>
 function abrirModal(nome, id, max) {
-    // 1. Preencher os dados no modal
     document.getElementById('produtoIdModal').value = id;
     document.getElementById('nomeProdutoModal').innerText = nome;
     document.getElementById('maxDisponivel').innerText = max;
     document.getElementById('inputQtd').max = max; 
     document.getElementById('inputQtd').value = 1;
 
-    // 2. MOSTRAR O MODAL NO MEIO DA TELA
     var janeladeVenda = document.getElementById('modalCompra');
     janeladeVenda.style.display = 'flex'; 
 }
