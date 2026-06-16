@@ -1,5 +1,5 @@
 <?php 
-include('conexao.php'); 
+include('helpers.php'); 
 // Opcional: include('verificar_sessao.php'); se quiseres que só quem abriu o caixa veja isto
 ?>
 <!DOCTYPE html>
@@ -60,7 +60,7 @@ include('conexao.php');
                     <td><strong><?php echo $data_br; ?></strong></td>
                     <td><?php echo $h['hora_abertura']; ?></td>
                     <td><?php echo $h['hora_fecho']; ?></td>
-                    <td class="faturamento">Kz <?php echo number_format($h['total_faturado'], 2, ',', '.'); ?></td>
+                    <td class="faturamento"><?php echo format_kz($h['total_faturado']); ?></td>
                     <td>
                         <?php if(!empty($arquivos)): ?>
                             <a href="<?php echo $arquivos[0]; ?>" target="_blank" class="btn-txt">📄 Ver TXT</a>

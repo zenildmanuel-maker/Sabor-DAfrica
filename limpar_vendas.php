@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('conexao.php');
+include('helpers.php');
 
 $h_abertura = $_POST['h_abertura'] ?? "00:00:00";
 $h_fecho = $_POST['h_fecho'] ?? date('H:i:s');
