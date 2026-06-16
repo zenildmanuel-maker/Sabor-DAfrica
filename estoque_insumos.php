@@ -59,6 +59,10 @@ include('conexao.php');
         <tbody>
             <?php
             $insumos = $conn->query("SELECT * FROM ingredientes ORDER BY nome ASC");
+            if (!$insumos) {
+                error_log("Erro ao consultar ingredientes: " . $conn->error);
+                echo "<tr><td colspan='5' style='text-align:center; color:red;'>Erro ao carregar os insumos.</td></tr>";
+            } else {
             while($i = $insumos->fetch_assoc()): 
                 $id = $i['id'];
                 $qtd_atual = (float)$i['quantidade_estoque'];
@@ -82,7 +86,7 @@ include('conexao.php');
                     </button>
                 </td>
             </tr>
-            <?php endwhile; ?>
+            <?php endwhile; } ?>
         </tbody>
     </table>
 </div>
@@ -113,13 +117,21 @@ include('conexao.php');
     function executarSoma(id, valor) {
         const xhttp = new XMLHttpRequest();
         xhttp.onload = function() {
-            if (this.responseText.trim() == "sucesso") {
+            var resposta = this.responseText.trim();
+            if (resposta == "sucesso") {
                 const aviso = document.getElementById('aviso');
                 aviso.style.display = 'block';
                 setTimeout(() => { location.reload(); }, 1000);
+            } else if (resposta == "erro_nao_encontrado") {
+                alert("Erro: Insumo não encontrado no sistema.");
+            } else if (resposta == "erro_valor_invalido") {
+                alert("Erro: O valor a adicionar deve ser maior que zero.");
             } else {
-                alert("Erro ao processar entrada.");
+                alert("Erro ao processar entrada. Tente novamente.");
             }
+        }
+        xhttp.onerror = function() {
+            alert("Erro de rede. Verifique a sua conexão e tente novamente.");
         }
         xhttp.open("GET", "atualizar_estoque_rapido.php?id=" + id + "&adicionar=" + valor, true);
         xhttp.send();

@@ -3,13 +3,12 @@ $host = "localhost";
 $user = "root";
 $pass = "";
 $db   = "hamburgueria_db";
-$port = 3306; // Tenta a porta padrão primeiro. Se não der, troca para 8080.
+$port = 3306;
 
-// Criar conexão
 $conn = new mysqli($host, $user, $pass, $db, $port);
 
-// Verificar conexão
 if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
+    error_log("Falha na conexão com a base de dados: " . $conn->connect_error);
+    die("Erro interno do servidor. Não foi possível conectar à base de dados. Contacte o administrador.");
 }
 ?>
